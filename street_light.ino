@@ -1,27 +1,33 @@
-const int ldrPin = A0;
-const int ledPin = 9;
+// Automatic Street Light using LDR Sensor on Arduino Uno
 
-int threshold = 500;
+const int ldrPin = A2;          // Analog pin connected to the LDR module output (AO)
+const int streetLightPin = 12;  // Digital pin connected to the street light LED (through a 220 ohm resistor)
+
+// Calibrate this threshold using the Serial Monitor.
+// LDR module in the Wokwi simulation: dark = HIGH reading (~1014), bright = LOW reading (~10).
+// If your real module behaves the other way round, change > to < in the if condition.
+int lightThreshold = 420;
 
 void setup() {
-  pinMode(ledPin, OUTPUT);
+  pinMode(streetLightPin, OUTPUT);
+  digitalWrite(streetLightPin, LOW);  // Start with street light OFF
   Serial.begin(9600);
 }
 
 void loop() {
-  int sensorValue = analogRead(ldrPin);
+  int sensorValue = analogRead(ldrPin);  // Reads 0 to 1023
 
-  Serial.print("LDR Value: ");
-  Serial.println(sensorValue);
+  // Print current light level to Serial Monitor for calibration
+  Serial.print("LDR Reading: ");
+  Serial.print(sensorValue);
 
-  if (sensorValue < threshold) {
-    digitalWrite(ledPin, HIGH);
-    Serial.println("Dark: LED ON");
+  if (sensorValue > lightThreshold) {
+    digitalWrite(streetLightPin, HIGH);  // Dark: turn street light ON
+    Serial.println(" -> Dark: Street light ON");
+  } else {
+    digitalWrite(streetLightPin, LOW);   // Bright: turn street light OFF
+    Serial.println(" -> Bright: Street light OFF");
   }
-  else {
-    digitalWrite(ledPin, LOW);
-    Serial.println("Bright: LED OFF");
-  }
 
-  delay(500);
+  delay(200);  // Short delay for stability
 }
